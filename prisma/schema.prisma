@@ -1,0 +1,130 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model PlayerSession {
+  id          String   @id @default(cuid())
+  cookieToken String   @unique
+  nickname    String?
+  isBot       Boolean  @default(false)
+  balance     Int      @default(1000)
+  streak      Int      @default(0)
+  bestStreak  Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  rounds      Round[]
+  swipesGiven Swipe[]  @relation("SwipeFrom")
+  swipesTaken Swipe[]  @relation("SwipeTo")
+  matchesA    Match[]  @relation("MatchUserA")
+  matchesB    Match[]  @relation("MatchUserB")
+  messages    Message[]
+
+  @@index([createdAt])
+}
+
+model Round {
+  id            String         @id @default(cuid())
+  sessionId     String
+  gameId        String?
+  state         String
+  bet           Int
+  balanceBefore Int
+  balanceAfter  Int?
+  outcome       String?
+  session       PlayerSession  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  game          Game?          @relation(fields: [gameId], references: [id], onDelete: SetNull)
+  events        RoundEvent[]
+  snapshots     RoundSnapshot[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  @@index([sessionId, createdAt(sort: Desc)])
+  @@index([sessionId, state])
+  @@index([gameId, state])
+}
+
+model Swipe {
+  id        String        @id @default(cuid())
+  fromUser  String
+  toUser    String
+  liked     Boolean
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  from      PlayerSession @relation("SwipeFrom", fields: [fromUser], references: [id], onDelete: Cascade)
+  to        PlayerSession @relation("SwipeTo", fields: [toUser], references: [id], onDelete: Cascade)
+
+  @@unique([fromUser, toUser])
+  @@index([toUser, liked])
+}
+
+model Match {
+  id        String        @id @default(cuid())
+  userA     String
+  userB     String
+  pairKey   String        @unique
+  status    String        @default("ACTIVE")
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  playerA   PlayerSession @relation("MatchUserA", fields: [userA], references: [id], onDelete: Cascade)
+  playerB   PlayerSession @relation("MatchUserB", fields: [userB], references: [id], onDelete: Cascade)
+  game      Game?
+  messages  Message[]
+
+  @@index([userA, status])
+  @@index([userB, status])
+}
+
+model Game {
+  id        String   @id @default(cuid())
+  matchId   String   @unique
+  state     String   @default("READY")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  match     Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  rounds    Round[]
+
+  @@index([state])
+}
+
+model Message {
+  id        String        @id @default(cuid())
+  matchId   String
+  senderId  String
+  text      String
+  createdAt DateTime      @default(now())
+  match     Match         @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  sender    PlayerSession @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([matchId, createdAt])
+}
+
+model RoundEvent {
+  id          String   @id @default(cuid())
+  roundId     String
+  type        String
+  payloadJson Json
+  round       Round    @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@index([roundId, createdAt(sort: Desc)])
+}
+
+model RoundSnapshot {
+  id           String   @id @default(cuid())
+  roundId      String
+  snapshotJson Json
+  round        Round    @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+
+  @@index([roundId, createdAt(sort: Desc)])
+}
+
+model AppSetting {
+  key   String @id
+  value String
+}

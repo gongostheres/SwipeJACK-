@@ -1,26 +1,292 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg:        #0c0c10;
+  --surface:   #131318;
+  --surface-2: #1c1c24;
+  --border:    rgba(255, 255, 255, 0.07);
+  --border-md: rgba(255, 255, 255, 0.12);
+  --text:      #f5f5f7;
+  --text-2:    rgba(245, 245, 247, 0.45);
+  --text-3:    rgba(245, 245, 247, 0.22);
+  --gold:      #c9a84c;
+  --green:     #22c55e;
+  --red:       #ef4444;
+
+  --nav-bg:     rgba(12, 12, 16, 0.88);
+  --nav-border: rgba(255, 255, 255, 0.05);
+  --nav-pill:   rgba(255, 255, 255, 0.08);
+  --nav-dot:    rgba(255, 255, 255, 0.55);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --font-sans: var(--font-inter);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+* { box-sizing: border-box; }
+
+html { height: 100%; }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
+
+button, a {
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+
+/* ─── Panels ─── */
+
+.panel {
+  background: var(--surface);
+  border-radius: 20px;
+}
+
+.panel-2 {
+  background: var(--surface-2);
+  border-radius: 14px;
+}
+
+.panel-bordered {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+}
+
+/* ─── Buttons ─── */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 12px;
+  border: none;
+  transition: opacity 140ms ease, background 140ms ease;
+  white-space: nowrap;
+}
+
+.btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* White / primary */
+.btn-primary {
+  background: var(--text);
+  color: var(--bg);
+}
+.btn-primary:hover:not(:disabled) { opacity: 0.88; }
+.btn-primary:active:not(:disabled) { opacity: 0.76; }
+
+/* Outlined / secondary */
+.btn-secondary {
+  background: var(--surface-2);
+  color: var(--text);
+  transition: opacity 140ms ease;
+}
+.btn-secondary:hover:not(:disabled) { opacity: 0.8; }
+.btn-secondary:active:not(:disabled) { opacity: 0.65; }
+
+/* Gold accent */
+.btn-gold {
+  background: var(--gold);
+  color: #0c0c10;
+}
+.btn-gold:hover:not(:disabled) { opacity: 0.9; }
+.btn-gold:active:not(:disabled) { opacity: 0.78; }
+
+/* Danger */
+.btn-danger {
+  background: rgba(239, 68, 68, 0.12);
+  color: var(--red);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+}
+.btn-danger:hover:not(:disabled) { background: rgba(239, 68, 68, 0.18); }
+
+/* Ghost */
+.btn-ghost {
+  background: transparent;
+  color: var(--text-2);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.btn-ghost:hover:not(:disabled) { color: var(--text); }
+
+/* ─── Label / overline ─── */
+
+.label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+/* ─── Chip tokens (betting) ─── */
+
+.chip-token {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 2px dashed rgba(255, 255, 255, 0.18);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 140ms ease, box-shadow 140ms ease;
+  cursor: pointer;
+}
+.chip-token:disabled { opacity: 0.28; cursor: not-allowed; }
+.chip-token:hover:not(:disabled) { transform: translateY(-2px); }
+
+.chip-token .chip-inner {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: rgba(255,255,255,0.9);
+  border: 1px solid rgba(255,255,255,0.12);
+}
+
+.chip--red   { background: radial-gradient(circle at 35% 30%, #dc4f62 0%, #9b1f33 100%); }
+.chip--green { background: radial-gradient(circle at 35% 30%, #28a86f 0%, #155e41 100%); }
+.chip--black { background: radial-gradient(circle at 35% 30%, #4a4e5e 0%, #1e2030 100%); }
+
+.chip--active {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35), 0 8px 20px rgba(0,0,0,0.4);
+  transform: translateY(-2px);
+}
+
+/* ─── Light theme ─── */
+
+html[data-theme="light"] {
+  --bg:        #f4f4f0;
+  --surface:   #ffffff;
+  --surface-2: #eaeae5;
+  --border:    rgba(0, 0, 0, 0.07);
+  --border-md: rgba(0, 0, 0, 0.15);
+  --text:      #0c0c10;
+  --text-2:    rgba(12, 12, 16, 0.45);
+  --text-3:    rgba(12, 12, 16, 0.2);
+  --gold:      #96720e;
+  --green:     #15803d;
+  --red:       #b91c1c;
+
+  --nav-bg:     rgba(248, 248, 244, 0.92);
+  --nav-border: rgba(0, 0, 0, 0.07);
+  --nav-pill:   rgba(0, 0, 0, 0.06);
+  --nav-dot:    rgba(0, 0, 0, 0.5);
+}
+
+html[data-theme="light"] .btn-primary {
+  background: #0c0c10;
+  color: #f4f4f0;
+}
+
+html[data-theme="light"] .btn-secondary {
+  background: #e2e2dc;
+  color: #0c0c10;
+}
+
+html[data-theme="light"] .btn-danger {
+  background: rgba(185,28,28,0.1);
+  color: #b91c1c;
+  border-color: rgba(185,28,28,0.2);
+}
+
+html[data-theme="light"] .chip--black { background: radial-gradient(circle at 35% 30%, #555 0%, #222 100%); }
+
+/* Playing cards in light mode need a shadow so they're visible */
+html[data-theme="light"] .playing-card-face {
+  box-shadow: 0 2px 12px rgba(0,0,0,0.14);
+}
+
+/* Theme-aware transitions */
+body, .panel, .panel-2, .panel-bordered,
+.btn-primary, .btn-secondary, .btn-ghost, .btn-danger,
+nav {
+  transition: background-color 280ms ease, color 280ms ease, border-color 280ms ease;
+}
+
+/* ─── Logo effects ─── */
+
+.logo-text {
+  background: linear-gradient(105deg,
+    #ffffff 0%,
+    rgba(255,255,255,0.72) 38%,
+    #ffffff 52%,
+    rgba(255,255,255,0.72) 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: logo-shimmer 4s ease-in-out infinite;
+}
+
+html[data-theme="light"] .logo-text {
+  background: linear-gradient(105deg,
+    #0c0c10 0%,
+    rgba(12,12,16,0.52) 38%,
+    #0c0c10 52%,
+    rgba(12,12,16,0.52) 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: logo-shimmer 4s ease-in-out infinite;
+}
+
+@keyframes logo-shimmer {
+  0%   { background-position: 100% 0; }
+  50%  { background-position:   0% 0; }
+  100% { background-position: 100% 0; }
+}
+
+/* ─── Animations ─── */
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.88); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes card-deal {
+  from { opacity: 0; transform: translateY(-14px) rotate(-3deg) scale(0.93); }
+  to   { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+}
+
+@keyframes result-pop {
+  0%  { opacity: 0; transform: scale(0.84); }
+  60% { transform: scale(1.03); }
+  100%{ opacity: 1; transform: scale(1); }
+}
+
+@keyframes pulse-subtle {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.6; }
+}
+
+.animate-fade-up  { animation: fade-up 0.35s ease both; }
+.animate-scale-in { animation: scale-in 0.25s ease both; }
+.animate-result   { animation: result-pop 0.32s cubic-bezier(0.22,1,0.36,1) both; }
+.animate-pulse-subtle { animation: pulse-subtle 2s ease-in-out infinite; }
